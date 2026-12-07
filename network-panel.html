@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة إدارة الشبكة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--card:#121a2b;--card2:#18223a;--line:#24314f;--txt:#e6edf7;--mut:#8a9bb8;--acc:#14b8a6;--acc2:#0ea5e9;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',Tahoma,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+header{background:linear-gradient(135deg,#0f766e,#0369a1);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+header h1{font-size:20px;font-weight:800}
+.owner{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);padding:6px 14px;border-radius:30px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#fff;color:#0f766e;display:flex;align-items:center;justify-content:center;font-weight:800}
+.wrap{max-width:1150px;margin:0 auto;padding:22px 16px 60px}
+.net-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:14px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.net-card h2{font-size:19px}
+.mut{color:var(--mut);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:5px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:18px}
+.tab{background:transparent;border:0;color:var(--txt);font-family:inherit;font-size:14.5px;font-weight:700;padding:11px;border-radius:10px;cursor:pointer}
+.tab.active{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.page{display:none}.page.active{display:block}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:14px;padding:16px}
+.stat .lbl{color:var(--mut);font-size:13.5px;display:flex;justify-content:space-between}
+.stat .val{font-size:26px;font-weight:800;margin:6px 0 2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.box h3{font-size:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:10px;padding:10px 18px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn.danger{background:rgba(239,68,68,.12);border:1px solid var(--bad);color:#fca5a5}
+.btn.sm{padding:6px 12px;font-size:12.5px}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.row-btns .btn{flex:1;min-width:180px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mut);font-weight:600;text-align:right;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line)}
+.tbl{overflow-x:auto}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.b-ok{background:rgba(34,197,94,.15);color:#4ade80}.b-warn{background:rgba(245,158,11,.15);color:#fbbf24}.b-bad{background:rgba(239,68,68,.15);color:#f87171}.b-info{background:rgba(14,165,233,.15);color:#38bdf8}
+.exp{cursor:pointer}.exp:hover{background:var(--card2)}
+.caret{display:inline-block;transition:.2s;margin-left:6px;color:var(--acc)}
+.open .caret{transform:rotate(-90deg)}
+.sub td{background:#0e1626;font-size:13px}
+.sub-list{display:flex;flex-direction:column;gap:6px}
+.sub-item{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--card2);padding:8px 12px;border-radius:8px}
+.plus{color:#4ade80;font-weight:800}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px}
+label{display:block;color:var(--mut);font-size:13px;margin-bottom:5px}
+.fg{margin-bottom:12px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.modal h3{margin-bottom:16px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.link{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;font-weight:700}
+.link:hover{border-color:var(--acc)}
+.empty{text-align:center;color:var(--mut);padding:26px}
+.credit{color:#4ade80;font-weight:700}.debit{color:#f87171;font-weight:700}
+.toast{position:fixed;bottom:20px;left:20px;background:var(--acc);color:#fff;padding:12px 20px;border-radius:10px;font-weight:700;display:none;z-index:60}
+@media print{header,.tabs,.no-print,.row-btns,.filters{display:none!important}body{background:#fff;color:#000}.box,.net-card{border:1px solid #999;background:#fff}td,th{color:#000;border-color:#999}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📡 لوحة إدارة الشبكة</h1>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <span class="mut" style="color:#e0f2fe" id="lastSync">آخر تحديث: —</span>
+    <div class="owner"><div class="avatar" id="ownerInitial">م</div><div><div id="ownerName" style="font-weight:700;font-size:14px"></div><div style="font-size:11px;opacity:.85">مالك الشبكة</div></div></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="net-card">
+    <div>
+      <h2 id="netName"></h2>
+      <div class="mut"><span class="dot"></span>نشط · <span id="netPhone"></span> · <span id="netCode"></span></div>
+    </div>
+    <button class="btn ghost sm" onclick="openSettings()">✏️ تعديل بيانات الشبكة</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-p="overview">نظرة عامة</button>
+    <button class="tab" data-p="cards">الكروت</button>
+    <button class="tab" data-p="batches">دفعات الكروت</button>
+    <button class="tab" data-p="sales">المبيعات</button>
+    <button class="tab" data-p="withdrawals">السحوبات</button>
+    <button class="tab" data-p="statement">كشف الحساب</button>
+  </div>
+
+  <!-- نظرة عامة -->
+  <section class="page active" id="p-overview">
+    <div class="grid4">
+      <div class="stat"><div class="lbl">الرصيد المتاح <span>💳</span></div><div class="val" id="ovBalance"></div><div class="mut">الرصيد القابل للسحب</div></div>
+      <div class="stat"><div class="lbl">صافي المبيعات <span>📈</span></div><div class="val" id="ovNet"></div><div class="mut" id="ovNetSub"></div></div>
+      <div class="stat"><div class="lbl">الكروت المباعة <span>🏷️</span></div><div class="val" id="ovSold"></div><div class="mut" id="ovSoldSub"></div></div>
+      <div class="stat"><div class="lbl">الكروت المتاحة <span>🗂️</span></div><div class="val" id="ovAvail"></div><div class="mut">المخزون المتبقي</div></div>
+    </div>
+    <div class="links">
+      <div class="link" onclick="go('statement')">📄 كشف الحساب</div>
+      <div class="link" onclick="go('withdrawals')">💸 طلبات السحب</div>
+    </div>
+  </section>
+
+  <!-- الكروت -->
+  <section class="page" id="p-cards">
+    <div class="row-btns">
+      <button class="btn" onclick="openBatch()">＋ إضافة كروت</button>
+      <button class="btn ghost" onclick="openCategory()">⚙️ إضافة فئة جديدة</button>
+    </div>
+    <div class="box">
+      <h3>توزيع الكروت حسب الفئة <span class="mut">اضغط على الفئة لعرض الدفعات المضافة</span></h3>
+      <div class="tbl"><table>
+        <thead><tr><th>الفئة</th><th>السعر</th><th>المتاح</th><th>المباع</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+        <tbody id="cardsBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- الدفعات -->
+  <section class="page" id="p-batches">
+    <div class="row-btns"><button class="btn" onclick="openBatch()">＋ استيراد كروت جديدة</button></div>
+    <div class="box">
+      <div class="filters">
+        <div><label>بحث</label><input id="fbSearch" placeholder="ابحث بالفئة أو اسم الرافع..." oninput="renderBatches()"></div>
+        <div><label>الفئة</label><select id="fbCat" onchange="renderBatches()"></select></div>
+        <div><label>طريقة الإضافة</label><select id="fbMethod" onchange="renderBatches()"><option value="">كل الطرق</option><option>يدوي</option><option>ملف</option></select></div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>عدد الكروت</th><th>الفئة</th><th>نوع الملف</th><th>طريقة الإضافة</th><th>رفع بواسطة</th><th>التاريخ والوقت</th><th class="no-print">الإجراء</th></tr></thead>
+        <tbody id="batchesBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- المبيعات -->
+  <section class="page" id="p-sales">
+    <div class="row-btns"><button class="btn" onclick="openSale()">＋ تسجيل عملية بيع</button></div>
+    <div class="box">
+      <div class="filters">
+        <div><label>الفئة</label><select id="fsCat" onchange="renderSales()"></select></div>
+        <div><label>من تاريخ</label><input type="date" id="fsFrom" onchange="renderSales()"></div>
+        <div><label>إلى تاريخ</label><input type="date" id="fsTo" onchange="renderSales()"></div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>التاريخ</th><th>الفئة</th><th>عدد الكروت</th><th>القيمة</th><th>ملاحظة</th><th class="no-print">الإجراء</th></tr></thead>
+        <tbody id="salesBody"></tbody>
+      </table></div>
+      <div style="margin-top:12px;font-weight:700" id="salesTotal"></div>
+    </div>
+  </section>
+
+  <!-- السحوبات -->
+  <section class="page" id="p-withdrawals">
+    <div class="row-btns"><button class="btn" onclick="openWithdraw()">＋ طلب سحب جديد</button></div>
+    <div class="box">
+      <h3>طلبات السحب <span class="mut" id="wdBalance"></span></h3>
+      <div class="tbl"><table>
+        <thead><tr><th>التاريخ</th><th>المبلغ</th><th>الحالة</th><th>ملاحظة</th><th class="no-print">الإجراء</th></tr></thead>
+        <tbody id="wdBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- كشف الحساب -->
+  <section class="page" id="p-statement">
+    <div class="box">
+      <h3>كشف حساب الشبكة <button class="btn ghost sm no-print" onclick="window.print()">🖨️ طباعة</button></h3>
+      <div class="filters">
+        <div><label>من تاريخ</label><input type="date" id="stFrom" onchange="renderStatement()"></div>
+        <div><label>إلى تاريخ</label><input type="date" id="stTo" onchange="renderStatement()"></div>
+      </div>
+      <div class="grid4" id="stSummary"></div>
+      <div class="tbl"><table>
+        <thead><tr><th>التاريخ</th><th>البيان</th><th>دائن (+)</th><th>مدين (−)</th><th>الرصيد</th></tr></thead>
+        <tbody id="stBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <div class="box no-print" style="margin-top:30px">
+    <h3>النسخ الاحتياطي</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn ghost sm" onclick="exportData()">⬇️ تصدير نسخة احتياطية</button>
+      <label class="btn ghost sm" style="margin:0;color:var(--txt)">⬆️ استيراد نسخة<input type="file" accept=".json" style="display:none" onchange="importData(event)"></label>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='net_panel_v1';
+const defaults={settings:{network:'5G فايف جي',owner:'محمد ابوالرجال',phone:'773769835',code:'21779'},categories:[250,100,500,3000],batches:[],sales:[],withdrawals:[]};
+let db=load();
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return Object.assign(JSON.parse(JSON.stringify(defaults)),d);}catch(e){}return JSON.parse(JSON.stringify(defaults));}
+function save(msg){localStorage.setItem(KEY,JSON.stringify(db));render();if(msg)toast(msg);}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.ي';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);};
+const showDate=s=>s?s.replace('T',' ').slice(0,16):'';
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2500);}
+
+function catStats(price){
+  const total=db.batches.filter(b=>+b.price===+price).reduce((a,b)=>a+(+b.count),0);
+  const sold=db.sales.filter(s=>+s.price===+price).reduce((a,s)=>a+(+s.count),0);
+  return{total,sold,avail:total-sold};
+}
+function statusOf(avail,total){
+  if(avail<=0)return['نفد','b-bad'];
+  if(avail<Math.max(20,total*0.1))return['منخفض','b-warn'];
+  return['كافي','b-ok'];
+}
+const salesValue=list=>list.reduce((a,s)=>a+s.count*s.price,0);
+const activeWithdrawals=()=>db.withdrawals.filter(w=>w.status!=='مرفوض');
+const balance=()=>salesValue(db.sales)-activeWithdrawals().reduce((a,w)=>a+(+w.amount),0);
+
+/* التنقل */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.p));
+function go(p){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.p===p));
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active',s.id==='p-'+p));
+  location.hash=p;
+}
+
+/* العرض */
+function render(){
+  const s=db.settings;
+  document.getElementById('netName').textContent=s.network;
+  document.getElementById('netPhone').textContent=s.phone;
+  document.getElementById('netCode').textContent=s.code;
+  document.getElementById('ownerName').textContent=s.owner;
+  document.getElementById('ownerInitial').textContent=(s.owner||'م').trim()[0];
+  fillCatSelects();
+  renderOverview();renderCards();renderBatches();renderSales();renderWithdrawals();renderStatement();
+}
+
+function fillCatSelects(){
+  ['fbCat','fsCat'].forEach(id=>{
+    const el=document.getElementById(id),v=el.value;
+    el.innerHTML='<option value="">كل الفئات</option>'+db.categories.map(c=>`<option value="${c}">${fmt(c)} ريال</option>`).join('');
+    el.value=v;
+  });
+}
+
+function renderOverview(){
+  const now=new Date(),mStart=new Date(now.getFullYear(),now.getMonth(),1);
+  const monthSales=db.sales.filter(x=>new Date(x.date)>=mStart);
+  const monthName=now.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+  const avail=db.categories.reduce((a,c)=>a+catStats(c).avail,0);
+  document.getElementById('ovBalance').textContent=money(balance());
+  document.getElementById('ovNet').textContent=money(salesValue(monthSales));
+  document.getElementById('ovNetSub').textContent='منذ بداية '+monthName;
+  document.getElementById('ovSold').textContent=fmt(monthSales.reduce((a,x)=>a+(+x.count),0));
+  document.getElementById('ovSoldSub').textContent='منذ بداية '+monthName;
+  document.getElementById('ovAvail').textContent=fmt(avail);
+}
+
+const openCats=new Set();
+function renderCards(){
+  const body=document.getElementById('cardsBody');
+  if(!db.categories.length){body.innerHTML='<tr><td colspan="6" class="empty">لا توجد فئات</td></tr>';return;}
+  body.innerHTML=db.categories.map(c=>{
+    const st=catStats(c),[lbl,cls]=statusOf(st.avail,st.total);
+    const isOpen=openCats.has(c);
+    const batches=db.batches.filter(b=>+b.price===+c).sort((a,b)=>b.date.localeCompare(a.date));
+    const sub=isOpen?`<tr class="sub"><td colspan="6">${batches.length?`<div class="sub-list">${batches.map(b=>`
+      <div class="sub-item"><span><span class="plus">+${fmt(b.count)} كرت</span> — فئة ${fmt(b.price)} ريال</span>
+      <span class="mut">📅 ${showDate(b.date)} · ${esc(b.method)} · ${esc(b.by)}</span></div>`).join('')}</div>`:'<div class="empty">لا توجد دفعات لهذه الفئة بعد</div>'}</td></tr>`:'';
+    return `<tr class="exp ${isOpen?'open':''}" onclick="toggleCat(${c})">
+      <td><span class="caret">◀</span>${fmt(c)} ريال</td><td>${fmt(c)} ر.ي</td>
+      <td>${fmt(st.avail)}</td><td>${fmt(st.sold)}</td><td>${fmt(st.total)}</td>
+      <td><span class="badge ${cls}">${lbl}</span></td></tr>${sub}`;
+  }).join('');
+}
+function toggleCat(c){openCats.has(c)?openCats.delete(c):openCats.add(c);renderCards();}
+
+function renderBatches(){
+  const q=document.getElementById('fbSearch').value.trim().toLowerCase();
+  const cat=document.getElementById('fbCat').value,m=document.getElementById('fbMethod').value;
+  const list=db.batches.filter(b=>(!cat||+b.price===+cat)&&(!m||b.method===m)&&(!q||String(b.price).includes(q)||(b.by||'').toLowerCase().includes(q)))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  const body=document.getElementById('batchesBody');
+  body.innerHTML=list.length?list.map(b=>`<tr>
+    <td><span class="badge b-info">${fmt(b.count)}</span></td><td>${fmt(b.price)} ريال</td>
+    <td><span class="badge b-info">${esc(b.fileType||'—')}</span></td><td>${esc(b.method)}</td>
+    <td><b>${esc(b.by)}</b></td><td class="mut">${showDate(b.date)}</td>
+    <td class="no-print"><button class="btn danger sm" onclick="delBatch('${b.id}')">🗑 حذف</button></td></tr>`).join('')
+    :'<tr><td colspan="7" class="empty">لا توجد دفعات</td></tr>';
+}
+
+function renderSales(){
+  const cat=document.getElementById('fsCat').value,f=document.getElementById('fsFrom').value,t=document.getElementById('fsTo').value;
+  const list=db.sales.filter(s=>(!cat||+s.price===+cat)&&(!f||s.date.slice(0,10)>=f)&&(!t||s.date.slice(0,10)<=t)).sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('salesBody').innerHTML=list.length?list.map(s=>`<tr>
+    <td class="mut">${showDate(s.date)}</td><td>${fmt(s.price)} ريال</td><td>${fmt(s.count)}</td>
+    <td class="credit">${money(s.count*s.price)}</td><td>${esc(s.note)}</td>
+    <td class="no-print"><button class="btn danger sm" onclick="delSale('${s.id}')">🗑 حذف</button></td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty">لا توجد مبيعات</td></tr>';
+  document.getElementById('salesTotal').textContent=`الإجمالي: ${fmt(list.reduce((a,s)=>a+(+s.count),0))} كرت — ${money(salesValue(list))}`;
+}
+
+function renderWithdrawals(){
+  document.getElementById('wdBalance').textContent='الرصيد المتاح: '+money(balance());
+  const cls={'قيد المراجعة':'b-warn','مكتمل':'b-ok','مرفوض':'b-bad'};
+  const list=[...db.withdrawals].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('wdBody').innerHTML=list.length?list.map(w=>`<tr>
+    <td class="mut">${showDate(w.date)}</td><td class="debit">${money(w.amount)}</td>
+    <td><span class="badge ${cls[w.status]}">${w.status}</span></td><td>${esc(w.note)}</td>
+    <td class="no-print" style="white-space:nowrap">
+      <select style="width:auto;padding:5px" onchange="setWdStatus('${w.id}',this.value)">${Object.keys(cls).map(k=>`<option ${k===w.status?'selected':''}>${k}</option>`).join('')}</select>
+      <button class="btn danger sm" onclick="delWd('${w.id}')">🗑</button></td></tr>`).join('')
+    :'<tr><td colspan="5" class="empty">لا توجد طلبات سحب</td></tr>';
+}
+
+function renderStatement(){
+  const f=document.getElementById('stFrom').value,t=document.getElementById('stTo').value;
+  const entries=[
+    ...db.sales.map(s=>({date:s.date,desc:`بيع ${fmt(s.count)} كرت فئة ${fmt(s.price)} ريال`,cr:s.count*s.price,dr:0})),
+    ...activeWithdrawals().map(w=>({date:w.date,desc:`سحب رصيد (${w.status})`,cr:0,dr:+w.amount}))
+  ].sort((a,b)=>a.date.localeCompare(b.date));
+  let run=0,opening=0;const rows=[];
+  entries.forEach(e=>{
+    const d=e.date.slice(0,10);
+    if(f&&d<f){opening+=e.cr-e.dr;run=opening;return;}
+    run+=e.cr-e.dr;
+    if(!t||d<=t)rows.push({...e,bal:run});
+  });
+  const cr=rows.reduce((a,r)=>a+r.cr,0),dr=rows.reduce((a,r)=>a+r.dr,0);
+  document.getElementById('stSummary').innerHTML=`
+    <div class="stat"><div class="lbl">الرصيد الافتتاحي</div><div class="val" style="font-size:20px">${money(opening)}</div></div>
+    <div class="stat"><div class="lbl">إجمالي الدائن</div><div class="val credit" style="font-size:20px">${money(cr)}</div></div>
+    <div class="stat"><div class="lbl">إجمالي المدين</div><div class="val debit" style="font-size:20px">${money(dr)}</div></div>
+    <div class="stat"><div class="lbl">الرصيد الختامي</div><div class="val" style="font-size:20px">${money(opening+cr-dr)}</div></div>`;
+  document.getElementById('stBody').innerHTML=rows.length?rows.map(r=>`<tr>
+    <td class="mut">${showDate(r.date)}</td><td>${esc(r.desc)}</td>
+    <td class="credit">${r.cr?money(r.cr):''}</td><td class="debit">${r.dr?money(r.dr):''}</td><td><b>${money(r.bal)}</b></td></tr>`).join('')
+    :'<tr><td colspan="5" class="empty">لا توجد حركات في هذه الفترة</td></tr>';
+}
+
+/* النوافذ */
+function modal(html){document.getElementById('modal').innerHTML=html;document.getElementById('modalBg').classList.add('show');}
+function closeModal(){document.getElementById('modalBg').classList.remove('show');}
+const catOptions=()=>db.categories.map(c=>`<option value="${c}">${fmt(c)} ريال</option>`).join('');
+
+function openBatch(){
+  modal(`<h3>＋ إضافة دفعة كروت</h3>
+  <div class="fg"><label>الفئة</label><select id="mPrice">${catOptions()}</select></div>
+  <div class="fg"><label>عدد الكروت</label><input type="number" id="mCount" min="1" placeholder="مثال: 255"></div>
+  <div class="fg"><label>طريقة الإضافة</label><select id="mMethod"><option>يدوي</option><option>ملف</option></select></div>
+  <div class="fg"><label>نوع الملف</label><select id="mFile"><option>PDF</option><option>CSV</option><option>Excel</option><option>—</option></select></div>
+  <div class="fg"><label>رفع بواسطة</label><input id="mBy" value="${esc(db.settings.owner)}"></div>
+  <div class="fg"><label>تاريخ ووقت الإضافة</label><input type="datetime-local" id="mDate" value="${nowLocal()}"></div>
+  <div style="display:flex;gap:10px"><button class="btn" style="flex:1" onclick="saveBatch()">حفظ الدفعة</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+}
+function saveBatch(){
+  const count=parseInt(document.getElementById('mCount').value,10);
+  if(!count||count<1)return toast('أدخل عدد كروت صحيح');
+  db.batches.push({id:uid(),price:+document.getElementById('mPrice').value,count,method:document.getElementById('mMethod').value,
+    fileType:document.getElementById('mFile').value,by:document.getElementById('mBy').value.trim(),date:document.getElementById('mDate').value||nowLocal()});
+  closeModal();save('تمت إضافة الدفعة ✅');
+}
+function delBatch(id){
+  const b=db.batches.find(x=>x.id===id);if(!b)return;
+  const st=catStats(b.price);
+  if(st.avail-b.count<0)return toast('لا يمكن الحذف: كروت هذه الدفعة مباعة جزئياً');
+  if(confirm(`حذف دفعة ${b.count} كرت فئة ${b.price}؟`)){db.batches=db.batches.filter(x=>x.id!==id);save('تم حذف الدفعة');}
+}
+
+function openSale(){
+  modal(`<h3>＋ تسجيل عملية بيع</h3>
+  <div class="fg"><label>الفئة</label><select id="mPrice" onchange="saleHint()">${catOptions()}</select><div class="mut" id="saleHint" style="margin-top:4px"></div></div>
+  <div class="fg"><label>عدد الكروت المباعة</label><input type="number" id="mCount" min="1"></div>
+  <div class="fg"><label>التاريخ والوقت</label><input type="datetime-local" id="mDate" value="${nowLocal()}"></div>
+  <div class="fg"><label>ملاحظة</label><input id="mNote" placeholder="اختياري (اسم الموزع / نقطة البيع)"></div>
+  <div style="display:flex;gap:10px"><button class="btn" style="flex:1" onclick="saveSale()">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+  saleHint();
+}
+function saleHint(){const p=document.getElementById('mPrice').value;document.getElementById('saleHint').textContent='المتاح من هذه الفئة: '+fmt(catStats(p).avail);}
+function saveSale(){
+  const price=+document.getElementById('mPrice').value,count=parseInt(document.getElementById('mCount').value,10);
+  if(!count||count<1)return toast('أدخل عدداً صحيحاً');
+  if(count>catStats(price).avail)return toast('العدد أكبر من الكروت المتاحة');
+  db.sales.push({id:uid(),price,count,date:document.getElementById('mDate').value||nowLocal(),note:document.getElementById('mNote').value.trim()});
+  closeModal();save('تم تسجيل البيع ✅');
+}
+function delSale(id){if(confirm('حذف عملية البيع؟')){db.sales=db.sales.filter(x=>x.id!==id);save('تم الحذف');}}
+
+function openWithdraw(){
+  modal(`<h3>＋ طلب سحب</h3>
+  <div class="mut" style="margin-bottom:10px">الرصيد المتاح: ${money(balance())}</div>
+  <div class="fg"><label>المبلغ</label><input type="number" id="mAmount" min="1"></div>
+  <div class="fg"><label>التاريخ</label><input type="datetime-local" id="mDate" value="${nowLocal()}"></div>
+  <div class="fg"><label>ملاحظة</label><input id="mNote" placeholder="مثال: تحويل عبر الكريمي"></div>
+  <div style="display:flex;gap:10px"><button class="btn" style="flex:1" onclick="saveWd()">إرسال الطلب</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+}
+function saveWd(){
+  const amount=parseFloat(document.getElementById('mAmount').value);
+  if(!amount||amount<=0)return toast('أدخل مبلغاً صحيحاً');
+  if(amount>balance())return toast('المبلغ أكبر من الرصيد المتاح');
+  db.withdrawals.push({id:uid(),amount,status:'قيد المراجعة',date:document.getElementById('mDate').value||nowLocal(),note:document.getElementById('mNote').value.trim()});
+  closeModal();save('تم إرسال طلب السحب ✅');
+}
+function setWdStatus(id,st){const w=db.withdrawals.find(x=>x.id===id);if(w){w.status=st;save('تم تحديث الحالة');}}
+function delWd(id){if(confirm('حذف طلب السحب؟')){db.withdrawals=db.withdrawals.filter(x=>x.id!==id);save('تم الحذف');}}
+
+function openCategory(){
+  modal(`<h3>⚙️ إضافة فئة</h3>
+  <div class="fg"><label>سعر الفئة (ريال)</label><input type="number" id="mCat" min="1"></div>
+  <div style="display:flex;gap:10px"><button class="btn" style="flex:1" onclick="saveCategory()">إضافة</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+}
+function saveCategory(){
+  const c=parseInt(document.getElementById('mCat').value,10);
+  if(!c||c<1)return toast('أدخل سعراً صحيحاً');
+  if(db.categories.includes(c))return toast('الفئة موجودة مسبقاً');
+  db.categories.push(c);closeModal();save('تمت إضافة الفئة');
+}
+
+function openSettings(){
+  const s=db.settings;
+  modal(`<h3>✏️ بيانات الشبكة</h3>
+  <div class="fg"><label>اسم الشبكة</label><input id="sNet" value="${esc(s.network)}"></div>
+  <div class="fg"><label>اسم المالك</label><input id="sOwner" value="${esc(s.owner)}"></div>
+  <div class="fg"><label>رقم الهاتف</label><input id="sPhone" value="${esc(s.phone)}"></div>
+  <div class="fg"><label>رقم/كود الشبكة</label><input id="sCode" value="${esc(s.code)}"></div>
+  <div style="display:flex;gap:10px"><button class="btn" style="flex:1" onclick="saveSettings()">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+}
+function saveSettings(){
+  db.settings={network:sNet.value.trim(),owner:sOwner.value.trim(),phone:sPhone.value.trim(),code:sCode.value.trim()};
+  closeModal();save('تم الحفظ');
+}
+
+/* نسخ احتياطي */
+function exportData(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+  a.download='network-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.batches||!d.sales)throw 0;db=Object.assign(JSON.parse(JSON.stringify(defaults)),d);save('تم استيراد النسخة ✅');}catch(_){toast('ملف غير صالح');}};
+  r.readAsText(f);e.target.value='';
+}
+
+/* التحديث التلقائي كل دقيقتين + مزامنة بين النوافذ */
+function refresh(){db=load();render();document.getElementById('lastSync').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');}
+setInterval(refresh,120000);
+window.addEventListener('storage',e=>{if(e.key===KEY)refresh();});
+
+refresh();
+if(location.hash)go(location.hash.slice(1));
+</script>
+</body>
+</html>
